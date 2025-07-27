@@ -1,3 +1,7 @@
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
 public class Main {
     public static void main(String[] args) {
         // Tu código comienza aquí
@@ -7,19 +11,31 @@ public class Main {
         Producto producto1 = new Producto("001", "Camiseta", "Ropa", 25.0, 50);
         Producto producto2 = new Producto("002", "Pantalón", "Ropa", 45.0, 30);
         Producto producto3 = new Producto("003", "Zapatos", "Calzado", 80.0, 20);
-        Producto producto4 = new Producto("004", "Gorra", "Accesorios", 15.0, 100);
+        Producto producto4 = new Producto("004", "Tenis", "Calzado", 25.0, 124);
+        Producto producto5 = new Producto("005", "Calcetas", "Ropa", 10.0, 100);
+        Producto producto6 = new Producto("006", "Boxers", "Ropa", 15.0, 10);
+        Producto producto7 = new Producto("007", "Playera", "Ropa", 30.0, 20);
+        Producto producto8 = new Producto("008", "Gorra", "Accesorios", 15.0, 30);
 
         // Crear almacén 1 y agregar productos
         Almacen almacen1 = new Almacen("Almacén Norte");
         almacen1.agregarProducto(producto1);
         almacen1.agregarProducto(producto2);
         almacen1.agregarProducto(producto3);
+        almacen1.agregarProducto(producto4);
+        almacen1.agregarProducto(producto5);
+        almacen1.agregarProducto(producto6);
+        almacen1.agregarProducto(producto8);
 
         // Crear almacén 2 y agregar productos (con algunas diferencias)
         Almacen almacen2 = new Almacen("Almacén Sur");
         almacen2.agregarProducto(producto1);
         almacen2.agregarProducto(new Producto("002", "Pantalón", "Ropa", 45.0, 20)); // Diferente stock
-        almacen2.agregarProducto(producto4); // Producto diferente
+        almacen2.agregarProducto(new Producto("003", "Zapatos", "Calzado", 80.0, 100));// Diferente stock
+        almacen2.agregarProducto(new Producto("005", "Calcetas", "Ropa", 10.0, 50));// Diferente stock
+        almacen2.agregarProducto(new Producto("004", "Tenis", "Calzado", 25.0, 19));
+        almacen2.agregarProducto(producto6); 
+        almacen2.agregarProducto(producto7); // Producto diferente
 
         // Comparar los almacenes
         System.out.println("\nComparación de inventario:");
@@ -55,12 +71,12 @@ class Producto {
     @Override
     public String toString() {
         return "Producto{" +
-               "codigo='" + codigo + '\'' +
-               ", nombre='" + nombre + '\'' +
-               ", categoria='" + categoria + '\'' +
-               ", precio=" + precio +
-               ", stock=" + stock +
-               '}';
+                "codigo='" + codigo + '\'' +
+                ", nombre='" + nombre + '\'' +
+                ", categoria='" + categoria + '\'' +
+                ", precio=" + precio +
+                ", stock=" + stock +
+                '}';
     }
 
     public boolean equals(Object obj) {
@@ -69,14 +85,15 @@ class Producto {
         Producto producto = (Producto) obj;
         return codigo.equals(producto.codigo);
     }
+
 }
 
-import java.util.ArrayList;
-import java.util.List;
 
 class Almacen {
     private String nombre;
     private List<Producto> productos;
+    //private Stream<Producto> streamProductos = productos.stream();
+    
 
     public Almacen(String nombre) {
         this.nombre = nombre;
@@ -96,5 +113,31 @@ class Almacen {
         // 4. Si el stock es diferente, imprimir un mensaje indicando la diferencia
         // 5. Si el producto no existe en el otro almacén, imprimir un mensaje indicando que no se encuentra
         // 6. Repetir el proceso para los productos que están en el otro almacén pero no en el primero
+        productos.stream()
+            .flatMap(p1 -> {
+        List<Producto> iguales = otroAlmacen.productos.stream()
+            .filter(p2 -> p1.equals(p2))
+            .toList();
+        if (iguales.isEmpty()) {
+            return Stream.of("Producto " + p1.getCodigo() + ": No existe en " + otroAlmacen.nombre);
+        }
+        return iguales.stream().map(p2 -> {
+            int stockAlmacenPrincipal = p1.getStock();
+            int stockALmacenSecundario = p2.getStock();
+            if (stockAlmacenPrincipal > stockALmacenSecundario) {
+                int res = stockAlmacenPrincipal - stockALmacenSecundario;
+                return "Producto " + p1.getCodigo() + ": Piezas en " + nombre + " " + stockAlmacenPrincipal + "," + " piezas en " + otroAlmacen.nombre + " " + stockALmacenSecundario + " diferencia de: " + res;
+            } else if(stockALmacenSecundario > stockAlmacenPrincipal){
+                int res = stockALmacenSecundario - stockAlmacenPrincipal;
+                return "Producto " + p2.getCodigo() + ": Piezas en " + otroAlmacen.nombre + " " + stockALmacenSecundario + "," + " piezas en " + nombre + " " + stockAlmacenPrincipal + " diferencia de: " + res;
+            } else
+            return "Producto " + p1.getCodigo() + ": No hay diferencia de stock";
+        });
+    })
+    .forEach(System.out::println);
+    otroAlmacen.productos.stream()
+                .filter(p2 -> productos.stream().noneMatch(p1 -> p1.equals(p2)))
+                .map(p2 -> "Producto " + p2.getCodigo() + ": No existe en " + nombre)
+                .forEach(System.out::println);
     }
 }
