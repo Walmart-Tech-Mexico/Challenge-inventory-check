@@ -1,3 +1,5 @@
+import java.util.*;
+
 public class Main {
     public static void main(String[] args) {
         // Tu código comienza aquí
@@ -71,12 +73,12 @@ class Producto {
     }
 }
 
-import java.util.ArrayList;
-import java.util.List;
+//import java.util.ArrayList;
+//import java.util.List;
 
 class Almacen {
-    private String nombre;
-    private List<Producto> productos;
+    final private String nombre;
+    final private List<Producto> productos;
 
     public Almacen(String nombre) {
         this.nombre = nombre;
@@ -88,8 +90,33 @@ class Almacen {
     }
 
     public void compararInventario(Almacen otroAlmacen) {
-        System.out.println("Comparando " + this.nombre + " con " + otroAlmacen.nombre + ":");
+        //Cree un hashmap del almacen 2 ya que de aqui veremos si existe un producto desde la lista de almacen 1
+        HashMap<String,Producto> map = new HashMap<>();
+        System.out.println("Comparando " + nombre + " con " + otroAlmacen.nombre + ":");
         // TODO: Implementar la lógica para comparar los inventarios de los dos almacenes
+
+        //Asignando los productos a un hashmap con complejidad algoritmica de tiempo de O(n)
+        for(int i =0; i< otroAlmacen.productos.size(); i++){
+            Producto p = otroAlmacen.productos.get(i);
+            map.put(p.getCodigo(),p);
+        }
+        //Checamos aqui si por el codigo existe si es asi, comparamos stocks
+        //Complejidad algoritmica de O(m)
+        for(Producto p: this.productos){
+            if(map.containsKey(p.getCodigo())){
+                Producto exitingProduct = map.get(p.getCodigo());
+                if(p.getStock() != exitingProduct.getStock()){
+                    System.out.println("El producto " + p.getNombre() +
+                            " Tiene diferente stock " + " Almacen 1: " + p.getStock() +
+                            " Almacen 2: " + exitingProduct.getStock());
+                }else{
+
+                    System.out.println("Producto: " + p.getNombre()+" Almacen 1: " + p.getStock() + " Almacen 2: " + map.get(p.getCodigo()).getStock());
+                }
+            }else{
+                System.out.println("El producto no se encuentra en el otro almacen");
+            }
+        }
         // 1. Iterar sobre los productos del primer almacén (this.productos)
         // 2. Para cada producto, buscar si existe en el otro almacén (otroAlmacen.productos)
         // 3. Si el producto existe en ambos almacenes, comparar el stock
@@ -97,4 +124,6 @@ class Almacen {
         // 5. Si el producto no existe en el otro almacén, imprimir un mensaje indicando que no se encuentra
         // 6. Repetir el proceso para los productos que están en el otro almacén pero no en el primero
     }
+
+
 }
