@@ -1,3 +1,11 @@
+import org.w3c.dom.ls.LSOutput;
+
+import java.sql.SQLOutput;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+
 public class Main {
     public static void main(String[] args) {
         // Tu código comienza aquí
@@ -23,7 +31,12 @@ public class Main {
 
         // Comparar los almacenes
         System.out.println("\nComparación de inventario:");
+        compararInventarios(almacen1, almacen2);
+    }
+
+    public static void compararInventarios(Almacen almacen1,Almacen almacen2) {
         almacen1.compararInventario(almacen2);
+        almacen2.compararInventario(almacen1);
     }
 }
 
@@ -71,8 +84,7 @@ class Producto {
     }
 }
 
-import java.util.ArrayList;
-import java.util.List;
+
 
 class Almacen {
     private String nombre;
@@ -87,14 +99,24 @@ class Almacen {
         productos.add(producto);
     }
 
+    // TODO: Implementar la lógica para comparar los inventarios de los dos almacenes
+    // 1. Iterar sobre los productos del primer almacén (this.productos)
+    // 2. Para cada producto, buscar si existe en el otro almacén (otroAlmacen.productos)
+    // 3. Si el producto existe en ambos almacenes, comparar el stock
+    // 4. Si el stock es diferente, imprimir un mensaje indicando la diferencia
+    // 5. Si el producto no existe en el otro almacén, imprimir un mensaje indicando que no se encuentra
+    // 6. Repetir el proceso para los productos que están en el otro almacén pero no en el primero
     public void compararInventario(Almacen otroAlmacen) {
-        System.out.println("Comparando " + this.nombre + " con " + otroAlmacen.nombre + ":");
-        // TODO: Implementar la lógica para comparar los inventarios de los dos almacenes
-        // 1. Iterar sobre los productos del primer almacén (this.productos)
-        // 2. Para cada producto, buscar si existe en el otro almacén (otroAlmacen.productos)
-        // 3. Si el producto existe en ambos almacenes, comparar el stock
-        // 4. Si el stock es diferente, imprimir un mensaje indicando la diferencia
-        // 5. Si el producto no existe en el otro almacén, imprimir un mensaje indicando que no se encuentra
-        // 6. Repetir el proceso para los productos que están en el otro almacén pero no en el primero
+        System.out.println("\n\nComparando " + this.nombre + " con " + otroAlmacen.nombre + ":");
+        this.productos.forEach(producto -> {
+            Optional<Producto> searchProduct =otroAlmacen.productos.stream().filter(p->p.getCodigo().equals(producto.getCodigo())).findFirst();
+            if(searchProduct.isPresent()) {
+                System.out.println(
+                        String.format("Producto: %s%n Stock en almacen %s: %s%n Stock en almacen%s: %s",
+                                producto.getNombre(),this.nombre,producto.getStock(),otroAlmacen.nombre,searchProduct.get().getStock()));
+            }else{
+                System.out.println(String.format("El  %s no se encuentra en el almacen %s",producto,otroAlmacen.nombre));
+            }
+        });
     }
 }
